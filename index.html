@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mohsin Ali Gulzar — Data Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --ink: #0d1117;
+  --paper: #f8f5f0;
+  --cream: #ede9e2;
+  --teal: #0e7c7b;
+  --teal-light: #13a8a6;
+  --gold: #c9a84c;
+  --muted: #7a7068;
+  --border: #d6cfc4;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+
+/* ── CURSOR ── */
+* { cursor: none; }
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--teal);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: width .2s, height .2s, opacity .2s;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--teal);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: all .15s ease;
+  opacity: 0.5;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 2px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 3rem;
+  background: rgba(248,245,240,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--teal);
+  letter-spacing: -0.02em;
+}
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--teal); }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 8rem 3rem 4rem;
+  gap: 3rem;
+  position: relative;
+}
+
+.hero-bg-circle {
+  position: absolute;
+  right: -5%;
+  top: 10%;
+  width: 55vw;
+  height: 55vw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(14,124,123,0.12), transparent 70%);
+  pointer-events: none;
+}
+.hero-bg-lines {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 79px,
+    rgba(14,124,123,0.06) 80px
+  );
+  pointer-events: none;
+}
+
+.hero-text { position: relative; z-index: 1; }
+
+.hero-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  padding: 0.35rem 0.9rem;
+  border-radius: 2px;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s forwards;
+}
+
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.35s forwards;
+}
+.hero-name span { color: var(--teal); }
+
+.hero-desc {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 460px;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.5s forwards;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.7s 0.65s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--teal);
+  color: white;
+  padding: 0.85rem 2rem;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-radius: 3px;
+  transition: background .2s, transform .2s;
+}
+.btn-primary:hover { background: var(--teal-light); transform: translateY(-2px); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1.5px solid var(--border);
+  color: var(--ink);
+  padding: 0.85rem 2rem;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-radius: 3px;
+  transition: border-color .2s, color .2s, transform .2s;
+}
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-2px); }
+
+/* Hero right — stat cards */
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  animation: fadeIn 1s 0.8s forwards;
+}
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 1.8rem;
+  border-radius: 6px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+  transition: transform .25s, box-shadow .25s;
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(14,124,123,0.12); }
+.stat-card:nth-child(2) { margin-top: 1.5rem; }
+.stat-card:nth-child(4) { margin-top: 1.5rem; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  font-weight: 900;
+  color: var(--teal);
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ── SECTIONS SHARED ── */
+section { padding: 6rem 3rem; }
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 0.6rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 3rem;
+  position: relative;
+}
+.section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.6rem;
+  width: 2.5rem;
+  height: 3px;
+  background: var(--teal);
+}
+
+/* ── ABOUT ── */
+#about {
+  background: var(--cream);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+.about-text p {
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  font-size: 1rem;
+}
+.about-contact-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.about-contact-item .icon { color: var(--teal); font-size: 1rem; }
+
+/* ── SKILLS ── */
+#skills { background: var(--paper); }
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.skill-category {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.8rem;
+  transition: border-color .25s, transform .25s;
+}
+.skill-category:hover { border-color: var(--teal); transform: translateY(-3px); }
+.skill-cat-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--teal);
+  margin-bottom: 1rem;
+}
+.skill-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.skill-pill {
+  background: var(--cream);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  border-radius: 2px;
+  font-weight: 500;
+  transition: background .2s, color .2s;
+}
+.skill-pill:hover { background: var(--teal); color: white; border-color: var(--teal); }
+
+/* ── EXPERIENCE ── */
+#experience { background: var(--cream); border-top: 1px solid var(--border); }
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0.5rem; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--teal), transparent);
+}
+.timeline-item {
+  position: relative;
+  padding-bottom: 3rem;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.timeline-item.visible { opacity: 1; transform: translateX(0); }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -2.35rem;
+  top: 0.4rem;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 3px rgba(14,124,123,0.2);
+}
+.tl-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  margin-bottom: 0.3rem;
+}
+.tl-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+.tl-org {
+  font-size: 0.85rem;
+  color: var(--gold);
+  font-weight: 500;
+  margin-bottom: 0.8rem;
+  letter-spacing: 0.04em;
+}
+.tl-bullets { list-style: none; }
+.tl-bullets li {
+  position: relative;
+  padding-left: 1.2rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.tl-bullets li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--teal);
+  font-size: 0.8rem;
+}
+
+/* ── PROJECTS ── */
+#projects { background: var(--paper); }
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.8rem;
+}
+.project-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s, box-shadow 0.25s;
+}
+.project-card.visible { opacity: 1; transform: translateY(0); }
+.project-card:hover { box-shadow: 0 12px 40px rgba(14,124,123,0.1); }
+.project-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  transform: scaleX(0);
+  transition: transform .3s;
+  transform-origin: left;
+}
+.project-card:hover::before { transform: scaleX(1); }
+.project-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--border);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6rem;
+}
+.project-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  line-height: 1.3;
+}
+.project-desc {
+  font-size: 0.87rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.project-tag {
+  display: inline-block;
+  margin-top: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  border-radius: 2px;
+  color: var(--teal);
+  margin-right: 0.4rem;
+}
+
+/* ── EDUCATION ── */
+#education { background: var(--cream); border-top: 1px solid var(--border); }
+.edu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+.edu-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2rem;
+  position: relative;
+}
+.edu-card::after {
+  content: attr(data-year);
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.8rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--cream);
+  line-height: 1;
+  pointer-events: none;
+}
+.edu-degree {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.edu-inst { color: var(--teal); font-size: 0.88rem; font-weight: 500; margin-bottom: 0.3rem; }
+.edu-year { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+/* ── CERTIFICATIONS ── */
+.cert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 1rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+.cert-badge svg { color: var(--gold); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 2.5rem 3rem;
+  font-size: 0.82rem;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+}
+footer span { color: var(--teal); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .nav-links { display: none; }
+  #hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .stat-card:nth-child(2), .stat-card:nth-child(4) { margin-top: 0; }
+  .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .edu-grid { grid-template-columns: 1fr; }
+  section { padding: 4rem 1.5rem; }
+  .hero-bg-circle { display: none; }
+}
+
+/* ── MOBILE NAV TOGGLE ── */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.nav-toggle span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--ink);
+  transition: .3s;
+}
+@media (max-width: 768px) {
+  .nav-toggle { display: flex; }
+}
+
+/* SCROLL REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MAG</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <button class="nav-toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-bg-circle"></div>
+  <div class="hero-text">
+    <div class="hero-tag">&#x2022; Available for Opportunities</div>
+    <h1 class="hero-name">Mohsin Ali<br/><span>Gulzar</span></h1>
+    <p class="hero-desc">Data Analyst specializing in statistical analysis, dashboard automation, and research-driven insights across health, agriculture, and social sectors.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        View Work
+      </a>
+      <a href="mailto:mohsinalilive5@gmail.com" class="btn-ghost">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Contact Me
+      </a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-num">31K+</div>
+      <div class="stat-label">Students Screened</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">9+</div>
+      <div class="stat-label">Projects Completed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Districts Covered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4+</div>
+      <div class="stat-label">Years of Study</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 / About</div>
+  <h2 class="section-title">Who I Am</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm a Data Analyst with hands-on experience in data collection, cleaning, analysis, and reporting across research and organizational projects. My work spans mental health research, agricultural analytics, and inventory automation.</p>
+      <p>I hold a BS (Hons) in Statistics from Government College University, Lahore, and have worked with organizations like UOL Relief and Crops Reporting Services Punjab — applying statistical tools to real-world challenges in underserved regions.</p>
+      <p>I'm passionate about turning messy, raw data into clear, decision-ready insights that create measurable impact.</p>
+    </div>
+    <div>
+      <div class="about-contact-item">
+        <span class="icon">📍</span>
+        <span>Lahore, Pakistan</span>
+      </div>
+      <div class="about-contact-item">
+        <span class="icon">📞</span>
+        <span>+92 302 8765932</span>
+      </div>
+      <div class="about-contact-item">
+        <span class="icon">✉️</span>
+        <span>mohsinalilive5@gmail.com</span>
+      </div>
+      <div class="about-contact-item">
+        <span class="icon">🎓</span>
+        <span>BS Statistics — GCU Lahore</span>
+      </div>
+      <div class="about-contact-item">
+        <span class="icon">💼</span>
+        <span>Currently at UOL Relief</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">02 / Skills</div>
+  <h2 class="section-title">Technical Expertise</h2>
+  <div class="skills-grid">
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">📊 Analysis & Statistics</div>
+      <div class="skill-pills">
+        <span class="skill-pill">Data Analysis</span>
+        <span class="skill-pill">IBM SPSS</span>
+        <span class="skill-pill">R Programming</span>
+        <span class="skill-pill">Statistical Modeling</span>
+        <span class="skill-pill">ETAS Modeling</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">🗄️ Data Management</div>
+      <div class="skill-pills">
+        <span class="skill-pill">SQL</span>
+        <span class="skill-pill">Python</span>
+        <span class="skill-pill">Data Cleaning</span>
+        <span class="skill-pill">Data Management</span>
+        <span class="skill-pill">Data Automation</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">📈 Reporting & BI</div>
+      <div class="skill-pills">
+        <span class="skill-pill">Microsoft Excel</span>
+        <span class="skill-pill">Google Sheets</span>
+        <span class="skill-pill">Dashboarding</span>
+        <span class="skill-pill">Google Analytics</span>
+        <span class="skill-pill">Business Intelligence</span>
+      </div>
+    </div>
+    <div class="skill-category reveal">
+      <div class="skill-cat-title">🌍 Spatial & Field</div>
+      <div class="skill-pills">
+        <span class="skill-pill">Google Earth Pro</span>
+        <span class="skill-pill">GIS Techniques</span>
+        <span class="skill-pill">KPI Tracking</span>
+        <span class="skill-pill">Field Data Collection</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">03 / Experience</div>
+  <h2 class="section-title">Work History</h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-date">Oct 2025 — Present</div>
+      <div class="tl-title">Data Analyst</div>
+      <div class="tl-org">UOL Relief</div>
+      <ul class="tl-bullets">
+        <li>Supporting projects in mental health, education, and flood response in Gilgit-Baltistan</li>
+        <li>Data collection, cleaning, and analysis using Excel, Google Sheets, and SPSS</li>
+        <li>Developed automated dashboards and reporting systems to track KPIs and beneficiaries</li>
+        <li>Utilized Google Earth Pro for spatial insights and project monitoring</li>
+      </ul>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">Jul 2024 — Sep 2024</div>
+      <div class="tl-title">Data Analysis Intern</div>
+      <div class="tl-org">Crops Reporting Services Punjab</div>
+      <ul class="tl-bullets">
+        <li>Analyzed agricultural data for cotton, maize, fodder, tomato, potato, and sugarcane</li>
+        <li>Contributed to crop reporting and yield assessments across multiple districts</li>
+        <li>Area estimation of orchards using GIS techniques with Google Earth Pro</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">04 / Projects</div>
+  <h2 class="section-title">Featured Work</h2>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-num">01</div>
+      <div class="project-title">Mental Health Screening Reanalysis — Gilgit-Baltistan</div>
+      <div class="project-desc">Comprehensive reanalysis of mental health screening data for 31,949 students across 10 districts. Identified data-entry inconsistencies, applied inclusion criteria, and performed comparative gender and district-wise analysis for Depression, Anxiety, and Stress prevalence.</div>
+      <span class="project-tag">SPSS</span><span class="project-tag">Excel</span><span class="project-tag">Research</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">02</div>
+      <div class="project-title">Automated Student Data Entry System</div>
+      <div class="project-desc">Designed a structured, formula-driven data entry system in Google Sheets for UOL Relief field operations. Incorporated data validation, automated summaries, and error-checking to improve data integrity.</div>
+      <span class="project-tag">Google Sheets</span><span class="project-tag">Automation</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">03</div>
+      <div class="project-title">Student Individual Profile Management with Master Sheet Sync</div>
+      <div class="project-desc">Developed a dynamic system to generate individual student profiles automatically synchronized with a central master sheet. Enabled real-time updates ensuring consistency in beneficiary tracking.</div>
+      <span class="project-tag">Google Sheets</span><span class="project-tag">Data Sync</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">04</div>
+      <div class="project-title">Inventory Management Portal with PDF Slip Generation</div>
+      <div class="project-desc">Built an end-to-end inventory management portal for UOL Relief to track field supplies and project assets. Integrated automated PDF slip generation for dispatch and receipt records.</div>
+      <span class="project-tag">Automation</span><span class="project-tag">PDF</span><span class="project-tag">BI</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">05</div>
+      <div class="project-title">Stochastic Modeling of Earthquake Data in Pakistan</div>
+      <div class="project-desc">Research-based analysis of Pakistan's earthquake data (1970–2025) using R. Applied Complete ETAS modeling and probabilistic seismic hazard analysis to study seismicity patterns and risk.</div>
+      <span class="project-tag">R</span><span class="project-tag">Modeling</span><span class="project-tag">Research</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">06</div>
+      <div class="project-title">Crop Analysis — Multi-Crop Statistical Report</div>
+      <div class="project-desc">Analyzed data for Cotton, Fodder, Mango, Tomato, Maize, and Rice. Performed statistical tests and created detailed reports to support agricultural decision-making.</div>
+      <span class="project-tag">SPSS</span><span class="project-tag">Agriculture</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">07</div>
+      <div class="project-title">Social Media Usage Patterns Among University Students</div>
+      <div class="project-desc">Survey-based statistical analysis on social media usage patterns across multiple universities. Collected, organized, and analyzed usage-time data using Excel to identify trends and behavioral insights.</div>
+      <span class="project-tag">Excel</span><span class="project-tag">Survey</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">08</div>
+      <div class="project-title">Quality Control Analysis of Concrete Mix</div>
+      <div class="project-desc">Analyzed concrete mix strength variables using R to assess quality control measures and identify deviations from standard specifications.</div>
+      <span class="project-tag">R</span><span class="project-tag">QC</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-num">09</div>
+      <div class="project-title">Statistical Analysis of Attenuation Data</div>
+      <div class="project-desc">Performed statistical analysis on signal attenuation data using R and interpreted results to understand signal loss behavior across different conditions.</div>
+      <span class="project-tag">R</span><span class="project-tag">Signal Analysis</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">05 / Education</div>
+  <h2 class="section-title">Academic Background</h2>
+  <div class="edu-grid reveal">
+    <div class="edu-card" data-year="'25">
+      <div class="edu-degree">BS (Hons) Statistics</div>
+      <div class="edu-inst">Government College University, Lahore</div>
+      <div class="edu-year">2021 — 2025</div>
+    </div>
+    <div class="edu-card" data-year="'21">
+      <div class="edu-degree">Intermediate — ICS (Statistics)</div>
+      <div class="edu-inst">Govt. Khawaja Rafique Shaheed College</div>
+      <div class="edu-year">2019 — 2021</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 3rem;">
+    <div class="section-label" style="margin-bottom: 1rem;">Certifications</div>
+    <div class="cert-badge reveal">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:#c9a84c"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Data Analytics and Business Intelligence — DigiSkills
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Built by <span>Mohsin Ali Gulzar</span> &nbsp;·&nbsp; mohsinalilive5@gmail.com &nbsp;·&nbsp; Lahore, Pakistan</p>
+  <p style="margin-top: 0.5rem; font-size: 0.7rem; opacity: 0.5;">Data Analyst · Statistician · Researcher</p>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button, .skill-pill, .project-card, .stat-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '56px'; ring.style.height = '56px'; ring.style.opacity = '0.25'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width = '10px'; cursor.style.height = '10px'; ring.style.width = '36px'; ring.style.height = '36px'; ring.style.opacity = '0.5'; });
+});
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .timeline-item, .project-card').forEach(el => observer.observe(el));
+
+// Project cards stagger
+document.querySelectorAll('.project-card').forEach((card, i) => {
+  card.style.transitionDelay = (i * 0.07) + 's';
+});
+
+// ── SMOOTH NAV ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ── NAV SHADOW ON SCROLL ──
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  nav.style.boxShadow = window.scrollY > 20 ? '0 4px 24px rgba(0,0,0,0.07)' : 'none';
+});
+</script>
+</body>
+</html>
